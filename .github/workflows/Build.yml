@@ -135,6 +135,9 @@ jobs:
           path: '${{ github.workspace }}/.github/publish/Invex.Extensions.Json.Tests'
 
   PushToNuget:
+    permissions:
+      contents: read
+      id-token: write
     needs: [ TestProjects, TestFxProjects, PackProjects, SetupBuildInfo ]
     runs-on: ubuntu-latest
     steps:
@@ -154,6 +157,12 @@ jobs:
         with:
           dotnet-version: 11.0.x
 
+      - name: NuGet login
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
+        with:
+          user: ${{ vars.NUGET_USER }}
+
       - name: Retrieve Invex.Extensions.Json
         uses: actions/download-artifact@v8
         with:
@@ -166,7 +175,7 @@ jobs:
         env:
           build-id: ${{ needs.SetupBuildInfo.outputs.build-id }}
           build-version: ${{ needs.SetupBuildInfo.outputs.build-version }}
-          nuget-push-api-key: ${{ secrets.NUGET_PUSH_API_KEY }}
+          nuget-push-api-key: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
 
   PushToRelease:
     permissions:
